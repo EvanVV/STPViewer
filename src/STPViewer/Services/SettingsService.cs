@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using STPViewer.Models;
 
 namespace STPViewer.Services;
 
@@ -19,6 +21,14 @@ public class AppSettings
 
     /// <summary>快速工具列顯示的按鈕 key 清單；null = 用預設（QuickBarViewModel.Registry）</summary>
     public List<string>? QuickBarKeys { get; set; }
+
+    /// <summary>體積包圍框線框顯示模式（關閉 / 立方體 / 圓柱）</summary>
+    [JsonConverter(typeof(JsonStringEnumConverter))]
+    public BoundingBoxMode BoundingBoxMode { get; set; } = BoundingBoxMode.None;
+
+    /// <summary>3D 視圖滑鼠導航模式（Default / SolidWorks / Creo / UG）</summary>
+    [JsonConverter(typeof(JsonStringEnumConverter))]
+    public NavigationMode NavigationMode { get; set; } = NavigationMode.Default;
 }
 
 /// <summary>設定讀寫：壞檔/缺檔一律回預設值，儲存失敗靜默（設定不值得讓程式閃退）</summary>

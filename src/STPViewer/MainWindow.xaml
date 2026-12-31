@@ -69,6 +69,33 @@
                 <MenuItem Header="{loc:Loc Ui.Main.DisplayInchesMm}" IsCheckable="True" IsChecked="{Binding UseInch}"
                           ToolTip="{loc:Loc Ui.Main.ExistingMeasurementsUpdateImmediatelyValuesStored}" />
                 <Separator />
+                <MenuItem Header="{loc:Loc Ui.Main.BoundingBox}" ItemsSource="{Binding BoundingBoxOptions}">
+                    <MenuItem.ItemContainerStyle>
+                        <Style TargetType="MenuItem">
+                            <Setter Property="Header" Value="{Binding Label}" />
+                            <Setter Property="ToolTip" Value="{Binding ToolTip}" />
+                            <Setter Property="IsCheckable" Value="True" />
+                            <Setter Property="IsChecked" Value="{Binding IsSelected, Mode=OneWay}" />
+                            <Setter Property="Command"
+                                    Value="{Binding DataContext.SetBoundingBoxModeCommand, RelativeSource={RelativeSource AncestorType=Menu}}" />
+                            <Setter Property="CommandParameter" Value="{Binding Value}" />
+                        </Style>
+                    </MenuItem.ItemContainerStyle>
+                </MenuItem>
+                <MenuItem Header="{loc:Loc Ui.Main.NavigationMode}" ItemsSource="{Binding NavigationOptions}">
+                    <MenuItem.ItemContainerStyle>
+                        <Style TargetType="MenuItem">
+                            <Setter Property="Header" Value="{Binding Label}" />
+                            <Setter Property="ToolTip" Value="{Binding ToolTip}" />
+                            <Setter Property="IsCheckable" Value="True" />
+                            <Setter Property="IsChecked" Value="{Binding IsSelected, Mode=OneWay}" />
+                            <Setter Property="Command"
+                                    Value="{Binding DataContext.SetNavigationModeCommand, RelativeSource={RelativeSource AncestorType=Menu}}" />
+                            <Setter Property="CommandParameter" Value="{Binding Value}" />
+                        </Style>
+                    </MenuItem.ItemContainerStyle>
+                </MenuItem>
+                <Separator />
                 <MenuItem Header="{loc:Loc Ui.Language}" ItemsSource="{Binding Languages}">
                     <MenuItem.ItemContainerStyle>
                         <Style TargetType="MenuItem">
@@ -180,6 +207,26 @@
                 <ToggleButton Style="{StaticResource ModeButton}" IsChecked="{Binding OrthographicView}"
                               Visibility="{Binding QuickBar[Ortho].IsChecked, Converter={StaticResource BoolToVis}}"
                               ToolTip="{loc:Loc Ui.Main.OrthographicProjectionAvoidsPerspectiveDistortionClick}" Content="{loc:Loc Ui.Main.Ortho}" />
+                <ComboBox ItemsSource="{Binding BoundingBoxOptions}" DisplayMemberPath="Label"
+                          SelectedValue="{Binding BoundingBoxMode}" SelectedValuePath="Value"
+                          Visibility="{Binding QuickBar[BoundingBox].IsChecked, Converter={StaticResource BoolToVis}}"
+                          ToolTip="{loc:Loc Ui.Main.BoundingBoxTooltip}" Margin="2,0" VerticalAlignment="Center">
+                    <ComboBox.ItemContainerStyle>
+                        <Style TargetType="ComboBoxItem">
+                            <Setter Property="ToolTip" Value="{Binding ToolTip}" />
+                        </Style>
+                    </ComboBox.ItemContainerStyle>
+                </ComboBox>
+                <ComboBox ItemsSource="{Binding NavigationOptions}" DisplayMemberPath="Label"
+                          SelectedValue="{Binding NavigationMode}" SelectedValuePath="Value"
+                          Visibility="{Binding QuickBar[Navigation].IsChecked, Converter={StaticResource BoolToVis}}"
+                          ToolTip="{loc:Loc Ui.Main.NavigationModeTooltip}" Margin="2,0" VerticalAlignment="Center">
+                    <ComboBox.ItemContainerStyle>
+                        <Style TargetType="ComboBoxItem">
+                            <Setter Property="ToolTip" Value="{Binding ToolTip}" />
+                        </Style>
+                    </ComboBox.ItemContainerStyle>
+                </ComboBox>
                 <ToggleButton Style="{StaticResource ModeButton}" ToolTip="{loc:Loc Ui.Main.PointCoordinatesVertexCircleCenterSnapping}"
                               Visibility="{Binding QuickBar[Point].IsChecked, Converter={StaticResource BoolToVis}}"
                               IsChecked="{Binding CurrentMode, Converter={StaticResource ModeConv}, ConverterParameter=Point}" Content="{loc:Loc Ui.Main.Point}" />

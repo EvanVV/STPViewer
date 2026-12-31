@@ -72,6 +72,8 @@ public partial class MainViewModel : ObservableObject
     {
         foreach (MeasurementResult result in Measurements) result.RefreshText();
         foreach (ModelNodeViewModel root in Roots) root.RefreshLocalizedText();
+        RefreshBoundingBoxOptionText();
+        RefreshNavigationOptionText();
         if (!string.IsNullOrWhiteSpace(TreeFilter))
             foreach (ModelNodeViewModel root in Roots) root.ApplyFilter(TreeFilter);
         StatusText = _statusTextFor();
@@ -112,6 +114,8 @@ public partial class MainViewModel : ObservableObject
     public void LoadSettings(AppSettings s)
     {
         UseInch = s.UseInch;
+        NavigationMode = s.NavigationMode;
+        BoundingBoxMode = s.BoundingBoxMode;
         RecentFiles.Clear();
         foreach (string f in s.RecentFiles.Where(File.Exists).Take(SettingsService.MaxRecentFiles))
             RecentFiles.Add(f);
@@ -121,6 +125,8 @@ public partial class MainViewModel : ObservableObject
     public void SaveSettingsInto(AppSettings s)
     {
         s.UseInch = UseInch;
+        s.NavigationMode = NavigationMode;
+        s.BoundingBoxMode = BoundingBoxMode;
         s.Language = SelectedLanguage;
         s.RecentFiles = RecentFiles.ToList();
         s.QuickBarKeys = QuickBar.ToKeys();
@@ -143,6 +149,9 @@ public partial class MainViewModel : ObservableObject
         // 相機停止移動 180ms 後恢復邊線
         _interactionTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(180) };
         _interactionTimer.Tick += (_, _) => { _interactionTimer.Stop(); ResumeEdges(); };
+
+        SyncBoundingBoxOptionSelection();
+        SyncNavigationOptionSelection();
     }
 
     private UnitSystem CurrentUnit => UseInch ? UnitSystem.Inch : UnitSystem.Millimeter;
@@ -160,6 +169,7 @@ public partial class MainViewModel : ObservableObject
         viewport.CameraChanged += (_, _) => OnCameraMoved();
         if (viewport.Camera is not null)
             viewport.Camera.Changed += (_, _) => OnCameraMoved();
+        ApplyNavigationMode();
     }
 
     private void OnCameraMoved()
@@ -249,6 +259,7 @@ public partial class MainViewModel : ObservableObject
         if (ok > 0)
         {
             if (SectionEnabled) ApplySection();
+            RefreshBoundingBox(updateStatus: false);
             _viewport.ZoomExtents(500);
             int succeeded = ok, failed = fail;
             SetStatus(() => Format("Runtime.ImportCompleted", succeeded, failed > 0 ? Format("Runtime.ImportFailedCount", failed) : ""));
@@ -373,6 +384,7 @@ public partial class MainViewModel : ObservableObject
             if (leaf.BodyVisual is not null)
                 SyncVisual(leaf.BodyVisual, leaf.IsVisible);
         RefreshRootEdges(root);
+        ScheduleBoundingBoxRefresh();
     }
 
     /// <summary>
@@ -548,6 +560,7 @@ public partial class MainViewModel : ObservableObject
         if (root.EdgeVisual is not null)
             _viewport.Children.Remove(root.EdgeVisual);
         Roots.Remove(root);
+        RefreshBoundingBox(updateStatus: false);
         string removedName = root.Name;
         SetStatus(() => Format("Runtime.Removed", removedName));
     }
@@ -642,9 +655,13 @@ public partial class MainViewModel : ObservableObject
     {
         CancelPending();
         ApplyRenderMode(); // 非剖面一律合併網格（量測拾取靠反查面）；不再因切量測模式而掛逐面
+        if (value == MeasureMode.None)
+        {
+            SetStatus(() => Format("Runtime.ModeBrowseWithNav", Get(NavHintKey(NavigationMode))));
+            return;
+        }
         string? key = value switch
         {
-            MeasureMode.None => "Runtime.ModeBrowse",
             MeasureMode.Point => "Runtime.ModePoint",
             MeasureMode.Distance => "Runtime.ModeDistance",
             MeasureMode.Edge => "Runtime.ModeEdge",
@@ -664,6 +681,7 @@ public partial class MainViewModel : ObservableObject
     {
         UnitSystem u = CurrentUnit;
         foreach (MeasurementResult m in Measurements) m.SetUnit(u);
+        RefreshBoundingBoxLabels();
         SetStatus(() => Get(value ? "Runtime.UnitInch" : "Runtime.UnitMillimeter"));
     }
 
@@ -1082,6 +1100,7 @@ public partial class MainViewModel : ObservableObject
         RecomputeBounds(root);
         if (SectionEnabled) ApplySection(); // 內含 RefreshRootEdges
         else RefreshRootEdges(root);
+        RefreshBoundingBox(updateStatus: false);
     }
 
     private static MeshGeometry3D TransformMesh(MeshGeometry3D src, Matrix3D m)

@@ -41,6 +41,9 @@ if (args[0] == "--align-test")
 if (args[0] == "--localization-test")
     return SmokeTest.LocalizationTest.Run() == 0 ? 0 : 2;
 
+if (args[0] == "--bbox-test")
+    return SmokeTest.BoundingBoxTest.Run() == 0 ? 0 : 2;
+
 if (args[0] == "--bbox")
     return SmokeTest.BBoxDump.Run(args[1]);
 

@@ -47,6 +47,8 @@ public partial class QuickBarViewModel : ObservableObject
         ("ViewTop",      "QuickBar.ViewTop",       false),
         ("ViewRight",    "QuickBar.ViewRight",     false),
         ("Ortho",        "QuickBar.Ortho",         true),
+        ("BoundingBox",  "QuickBar.BoundingBox",   true),
+        ("Navigation",   "QuickBar.Navigation",    true),
         ("Point",        "QuickBar.Point",         true),
         ("Distance",     "QuickBar.Distance",      true),
         ("Edge",         "QuickBar.Edge",          false),

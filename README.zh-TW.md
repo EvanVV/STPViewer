@@ -57,6 +57,28 @@
 - **視角** — 右鍵旋轉、滾輪縮放、中鍵平移、ViewCube；一鍵 **等角/前/上/右** 標準視圖與 **正交⇄透視** 切換
 - **記住設定** — 視窗位置大小、單位、最近檔案自動保存；左右面板可拖曳調寬
 
+### Fork 新增功能說明（`EvanVV/STPViewer` — Issue #3）
+
+本 Fork 基於 `ETWen/STPViewer`，新增以下功能：
+
+- **體積包圍框線框顯示** — 在 **視圖 → 包圍框線框** 或快速列下拉選單中切換 **關 / 立方體包圍框 / 圓柱包圍框**：
+  - **立方體包圍框（AABB）**：圍繞目前所有可見模型繪製 12 條邊線框，並即時標註 `X` / `Y` / `Z` 整體外形尺寸。
+  - **圓柱包圍框**：於 X / Y / Z 三個主軸方向投影可見網格頂點（2D 凸包 + 非遞迴精確最小包圍圓），自動選取體積最小的外接圓柱，繪製上下圓周、母線、中心軸、直徑參考線，並即時標註 `Ø` 直徑與軸向高度。
+  - 在匯入、移除、顯示/隱藏/隔離、平移/旋轉/對齊/拖曳以及單位（`mm ⇄ in`）或語言切換時自動刷新。
+- **多 CAD 滑鼠導航模式切換** — 在 **視圖 → 滑鼠導航模式** 或快速列下拉選單中切換（滾輪縮放一律保留）：
+
+  | 模式 | 旋轉視角 | 平移視角 | 縮放視角 |
+  |---|---|---|---|
+  | 預設 (Helix) | 右鍵拖曳 | 中鍵拖曳 / `Shift+左鍵` | 滾輪 / `Ctrl+右鍵` |
+  | SolidWorks | 中鍵拖曳 | `Ctrl+中鍵` | 滾輪 / `Shift+中鍵` |
+  | Creo | 中鍵拖曳 | `Shift+中鍵` | 滾輪 / `Ctrl+中鍵` |
+  | UG / NX | 中鍵拖曳 | `Shift+中鍵` | 滾輪 / `Ctrl+中鍵` |
+
+  > 註：UG / NX 模式目前採用修飾鍵等效操作（`Shift+中鍵` 平移、`Ctrl+中鍵` 縮放），暫未攔截底層雙鍵組合。
+
+- **設定保存與多語系** — `BoundingBoxMode` 與 `NavigationMode` 會保存至 `settings.json`，新增文字已同步更新 `en`、`zh_tw`、`zh_cn` 三份語言包。
+- **驗證說明** — 已通過靜態檢查（i18n key 對齊、XAML XML 結構、資源引用與快速列註冊）；因產生環境未安裝 `.NET 8 SDK`，`dotnet build` 與 `SmokeTest --bbox-test` 需於已安裝 .NET 8 SDK 的環境執行驗證。
+
 量測原則：邊長、圓半徑、角度取 **B-rep 精確值**；面積為三角網格加總近似（三角化精度依模型尺寸自適應 0.02–0.5 mm）。
 
 ---
@@ -120,6 +142,7 @@ dotnet run --project tools/SmokeTest -- --clip-test           # 剖切裁切數�
 dotnet run --project tools/SmokeTest -- --interference-test   # 干涉 相交/分離/貼合
 dotnet run --project tools/SmokeTest -- --align-test          # 三點對齊剛體變換數學
 dotnet run --project tools/SmokeTest -- --localization-test   # 語言資源與即時切換
+dotnet run --project tools/SmokeTest -- --bbox-test           # 包圍框與最小外接圓柱數學
 dotnet run --project tools/SmokeTest -- --export-test in.stp out.stp  # STEP 匯出往返驗證
 ```
 

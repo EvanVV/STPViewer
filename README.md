@@ -57,6 +57,28 @@ Open mechanical STEP parts for quick review and measurement without a heavyweigh
 - **View** — right-button orbit, wheel zoom, middle-button pan, ViewCube; one-click **Iso / Front / Top / Right** views and an **orthographic ⇄ perspective** toggle
 - **Remembers your setup** — window size/position, unit choice and recent files persist across sessions; side panels are resizable
 
+### Fork Additions (`EvanVV/STPViewer` — Issue #3)
+
+This fork is based on `ETWen/STPViewer` and adds the following features:
+
+- **Bounding Box Wireframe Display** — toggle **View → Bounding Box** or the Quick Bar dropdown between **Off / Box Wireframe / Cylinder Wireframe**:
+  - **Box Wireframe (AABB)**: renders the 12 edges around all visible models and displays live `X` / `Y` / `Z` dimension labels.
+  - **Cylinder Wireframe**: evaluates the X / Y / Z principal axes on visible mesh vertices (2D convex hull + non-recursive exact minimum enclosing circle), selects the smallest-volume cylinder, and renders top/bottom circles, generator lines, center axis, diameter reference line, and live `Ø` / height labels.
+  - Automatically refreshes on import, removal, visibility/isolation changes, transforms (align / rotate / drag / gizmo), and unit/language switches (`mm ⇄ in`).
+- **Multi-CAD Mouse Navigation Modes** — switch **View → Mouse Navigation** or the Quick Bar dropdown (scroll-wheel zoom stays enabled in all modes):
+
+  | Mode | Orbit | Pan | Zoom |
+  |---|---|---|---|
+  | Default (Helix) | Right drag | Middle drag / `Shift+Left` | Wheel / `Ctrl+Right` |
+  | SolidWorks | Middle drag | `Ctrl+Middle` | Wheel / `Shift+Middle` |
+  | Creo | Middle drag | `Shift+Middle` | Wheel / `Ctrl+Middle` |
+  | UG / NX | Middle drag | `Shift+Middle` | Wheel / `Ctrl+Middle` |
+
+  > Note: UG / NX mode currently uses modifier-based equivalents (`Shift+Middle` pan, `Ctrl+Middle` zoom) instead of intercepting low-level dual-button chords.
+
+- **Persistence & Localization** — `BoundingBoxMode` and `NavigationMode` are saved in `settings.json`, and all new UI text is localized across `en`, `zh_tw`, and `zh_cn`.
+- **Verification note** — static checks (i18n parity, XAML XML validity, key references, and QuickBar registrations) passed; `.NET 8 SDK` was not installed in the authoring environment, so `dotnet build` and `SmokeTest --bbox-test` still need to be run in a .NET 8 environment.
+
 Measurement principle: edge length, circle radius and angles use **exact B-rep values**; area is a triangle-mesh sum approximation (triangulation precision adapts to model size, 0.02–0.5 mm).
 
 ---
@@ -120,6 +142,7 @@ dotnet run --project tools/SmokeTest -- --clip-test           # section clipping
 dotnet run --project tools/SmokeTest -- --interference-test   # interference: intersect / separate / contact
 dotnet run --project tools/SmokeTest -- --align-test          # 3-point rigid-transform math
 dotnet run --project tools/SmokeTest -- --localization-test   # language resources and live switching
+dotnet run --project tools/SmokeTest -- --bbox-test           # bounding box & minimum enclosing cylinder math
 dotnet run --project tools/SmokeTest -- --export-test in.stp out.stp  # STEP export round-trip
 ```
 

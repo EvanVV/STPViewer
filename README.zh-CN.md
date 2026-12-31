@@ -57,6 +57,28 @@
 - **视角** — 右键旋转、滚轮缩放、中键平移、ViewCube；一键 **等角/前/上/右** 标准视图与 **正交⇄透视** 切换
 - **设置保存** — 窗口位置和大小、单位、最近文件自动保存；左右面板可拖动调宽
 
+### Fork 新增功能说明（`EvanVV/STPViewer` — Issue #3）
+
+本 Fork 基于 `ETWen/STPViewer`，新增以下功能：
+
+- **体积包围框线框显示** — 在 **视图 → 包围框线框** 或快捷栏下拉菜单中切换 **关 / 立方体包围框 / 圆柱包围框**：
+  - **立方体包围框（AABB）**：围绕当前所有可见模型绘制 12 条棱边线框，并实时标注 `X` / `Y` / `Z` 整体外形尺寸。
+  - **圆柱包围框**：在 X / Y / Z 三个主轴方向投影可见网格顶点（2D 凸包 + 非递归精确最小包围圆），自动选取体积最小的外接圆柱，绘制上下圆周、母线、中心轴、直径参考线，并实时标注 `Ø` 直径与轴向高度。
+  - 在导入、移除、显隐/隔离、平移/旋转/对齐/拖动以及单位（`mm ⇄ in`）或语言切换时自动刷新。
+- **多 CAD 鼠标导航模式切换** — 在 **视图 → 鼠标导航模式** 或快捷栏下拉菜单中切换（滚轮缩放始终保留）：
+
+  | 模式 | 旋转视图 | 平移视图 | 缩放视图 |
+  |---|---|---|---|
+  | 默认 (Helix) | 右键拖动 | 中键拖动 / `Shift+左键` | 滚轮 / `Ctrl+右键` |
+  | SolidWorks | 中键拖动 | `Ctrl+中键` | 滚轮 / `Shift+中键` |
+  | Creo | 中键拖动 | `Shift+中键` | 滚轮 / `Ctrl+中键` |
+  | UG / NX | 中键拖动 | `Shift+中键` | 滚轮 / `Ctrl+中键` |
+
+  > 注：UG / NX 模式当前采用修饰键等效操作（`Shift+中键` 平移、`Ctrl+中键` 缩放），暂未拦截底层双键组合。
+
+- **配置持久化与多语言** — `BoundingBoxMode` 与 `NavigationMode` 自动保存至 `settings.json`，新增文案已同步更新 `en`、`zh_tw`、`zh_cn` 三份语言包。
+- **验证说明** — 已通过静态校验（i18n key 对齐、XAML XML 结构、资源引用与快捷栏注册）；因当前生成环境未安装 `.NET 8 SDK`，`dotnet build` 与 `SmokeTest --bbox-test` 需在已安装 .NET 8 SDK 的环境中执行验证。
+
 测量原则：边长、圆半径、角度取 **B-rep 精确值**；面积为三角网格求和近似（三角化精度根据模型尺寸自适应 0.02–0.5 mm）。
 
 ---
@@ -120,6 +142,7 @@ dotnet run --project tools/SmokeTest -- --clip-test           # 剖切裁切数�
 dotnet run --project tools/SmokeTest -- --interference-test   # 干涉 相交/分离/贴合
 dotnet run --project tools/SmokeTest -- --align-test          # 三点对齐刚体变换数学
 dotnet run --project tools/SmokeTest -- --localization-test   # 语言资源与实时切换
+dotnet run --project tools/SmokeTest -- --bbox-test           # 包围框与最小外接圆柱数学
 dotnet run --project tools/SmokeTest -- --export-test in.stp out.stp  # STEP 导出往返验证
 ```
 

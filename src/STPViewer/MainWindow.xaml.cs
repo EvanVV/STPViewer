@@ -145,8 +145,8 @@ public partial class MainWindow : Window
 
     private void Viewport_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        // Shift+左鍵 = 平移（PanGesture2），不觸發量測/拖曳
-        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)) return;
+        // Default 模式下 Shift+左鍵 = 平移（PanGesture2），不觸發量測/拖曳
+        if (_vm.UsesShiftLeftPan && Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)) return;
 
         if (_vm.CurrentMode == STPViewer.Models.MeasureMode.Drag)
         {
