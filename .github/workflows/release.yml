@@ -1,0 +1,128 @@
+name: Build and Release (Windows)
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag to create/update (e.g. v0.8.1)'
+        required: false
+        default: ''
+        type: string
+      publish_release:
+        description: 'Publish GitHub Release with zip assets'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore STPViewer.sln
+
+      - name: Build solution (Release)
+        run: dotnet build STPViewer.sln -c Release --no-restore
+
+      - name: Run SmokeTest checks
+        shell: pwsh
+        run: |
+          $tests = @(
+            '--bbox-test',
+            '--localization-test',
+            '--clip-test',
+            '--align-test',
+            '--interference-test',
+            '--stl-export-test'
+          )
+          foreach ($t in $tests) {
+            Write-Host "=== SmokeTest $t ==="
+            dotnet run --project tools/SmokeTest -c Release --no-build -- $t
+            if ($LASTEXITCODE -ne 0) {
+              throw "SmokeTest $t failed with exit code $LASTEXITCODE"
+            }
+          }
+
+      - name: Resolve package version
+        id: ver
+        shell: pwsh
+        env:
+          INPUT_TAG: ${{ inputs.release_tag }}
+        run: |
+          if ($env:GITHUB_REF -like 'refs/tags/*') {
+            $tag = $env:GITHUB_REF.Substring('refs/tags/'.Length)
+            $ver = $tag
+          } elseif (-not [string]::IsNullOrWhiteSpace($env:INPUT_TAG)) {
+            $tag = $env:INPUT_TAG.Trim()
+            $ver = $tag
+          } else {
+            [xml]$proj = Get-Content 'src/STPViewer/STPViewer.csproj' -Raw
+            $v = $proj.Project.PropertyGroup.Version | Select-Object -First 1
+            $short = $env:GITHUB_SHA.Substring(0, 7)
+            $tag = "v$v-$short"
+            $ver = "v$v-$short"
+          }
+          "version=$ver" >> $env:GITHUB_OUTPUT
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          Write-Host "Resolved version=$ver, tag=$tag"
+
+      - name: Publish framework-dependent and portable zips
+        shell: pwsh
+        env:
+          PKG_VER: ${{ steps.ver.outputs.version }}
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+
+          # 1. Framework-dependent build (requires .NET 8 Desktop Runtime)
+          dotnet publish src/STPViewer -c Release -r win-x64 --self-contained false -o publish/STPViewer
+          if ($LASTEXITCODE -ne 0) { throw "Framework-dependent publish failed" }
+          if (-not (Test-Path 'publish/STPViewer/i18n/en.json')) { throw "Missing i18n/en.json in framework-dependent publish" }
+          Compress-Archive -Path 'publish/STPViewer/*' -DestinationPath "dist/STPViewer_${env:PKG_VER}.zip" -Force
+
+          # 2. Portable self-contained build (bundles .NET 8 Desktop Runtime)
+          dotnet publish src/STPViewer -c Release -r win-x64 --self-contained true -o publish/STPViewer_portable
+          if ($LASTEXITCODE -ne 0) { throw "Portable publish failed" }
+          if (-not (Test-Path 'publish/STPViewer_portable/i18n/en.json')) { throw "Missing i18n/en.json in portable publish" }
+          Compress-Archive -Path 'publish/STPViewer_portable/*' -DestinationPath "dist/STPViewer_${env:PKG_VER}_portable.zip" -Force
+
+          Get-ChildItem dist | Select-Object Name, Length
+
+      - name: Upload zip artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: STPViewer-${{ steps.ver.outputs.version }}
+          path: dist/*.zip
+          if-no-files-found: error
+
+      - name: Create or update GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          $zips = Get-ChildItem dist -Filter '*.zip' | ForEach-Object { $_.FullName }
+          gh release view $env:TAG 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:TAG $zips --clobber
+          } else {
+            gh release create $env:TAG $zips --title "STPViewer $($env:TAG)" --generate-notes
+          }
+          if ($LASTEXITCODE -ne 0) { throw "GitHub Release upload failed" }
