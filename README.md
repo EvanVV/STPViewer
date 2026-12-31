@@ -254,4 +254,11 @@ STPViewer/
 - [HelixToolkit.Wpf](https://github.com/helix-toolkit/helix-toolkit) — 3D viewport, camera control, hit testing
 - [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) — MVVM
 
+### Contributors
+
+- **ETWen** — Original author of STPViewer
+- **@CarmJos** — Runtime language packs & live language switching (PR #1)
+- **EvanVV** — Fork maintainer & Issue #3 proposal
+- **Antigravity** (Google DeepMind) — AI coding assistant; implemented bounding box wireframe display, multi-CAD mouse navigation switching, unit tests, and the GitHub Actions release workflow in this fork
+
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design and development phases.

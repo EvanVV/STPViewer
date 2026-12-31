@@ -254,4 +254,11 @@ STPViewer/
 - [HelixToolkit.Wpf](https://github.com/helix-toolkit/helix-toolkit) — 3D viewport、相机操作、HitTest
 - [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) — MVVM
 
+### 贡献者
+
+- **ETWen** — STPViewer 原作者
+- **@CarmJos** — 运行时语言包与即时语言切换（PR #1）
+- **EvanVV** — 本 Fork 维护者、Issue #3 需求提出
+- **Antigravity**（Google DeepMind）— AI 编程助手；协助实现本 Fork 的包围框线框显示、多 CAD 鼠标导航切换、单元测试及 GitHub Actions 云端发布工作流
+
 详细设计与开发 阶段 见 [ARCHITECTURE.md](ARCHITECTURE.md)。
