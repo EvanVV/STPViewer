@@ -77,7 +77,7 @@ This fork is based on `ETWen/STPViewer` and adds the following features:
   > Note: UG / NX mode currently uses modifier-based equivalents (`Shift+Middle` pan, `Ctrl+Middle` zoom) instead of intercepting low-level dual-button chords.
 
 - **Persistence & Localization** — `BoundingBoxMode` and `NavigationMode` are saved in `settings.json`, and all new UI text is localized across `en`, `zh_tw`, and `zh_cn`.
-- **Verification note** — static checks (i18n parity, XAML XML validity, key references, and QuickBar registrations) passed; `.NET 8 SDK` was not installed in the authoring environment, so `dotnet build` and `SmokeTest --bbox-test` still need to be run in a .NET 8 environment.
+- **Verification & Cloud Builds** — built and tested via GitHub Actions (`.github/workflows/release.yml`) on `windows-latest`: `dotnet build` and all headless `SmokeTest` checks (`--bbox-test`, `--localization-test`, `--clip-test`, `--align-test`, `--interference-test`, `--stl-export-test`) pass, producing both framework-dependent and self-contained Portable zips on GitHub Releases.
 
 Measurement principle: edge length, circle radius and angles use **exact B-rep values**; area is a triangle-mesh sum approximation (triangulation precision adapts to model size, 0.02–0.5 mm).
 

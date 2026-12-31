@@ -60,32 +60,32 @@ public partial class MainViewModel
             case NavigationMode.SolidWorks:
                 // SolidWorks：中鍵旋轉、Ctrl+中鍵平移、Shift+中鍵/滾輪縮放
                 _viewport.RotateGesture = new MouseGesture(MouseAction.MiddleClick);
-                _viewport.RotateGesture2 = null;
+                _viewport.RotateGesture2 = null!;
                 _viewport.PanGesture = new MouseGesture(MouseAction.MiddleClick, ModifierKeys.Control);
-                _viewport.PanGesture2 = null;
+                _viewport.PanGesture2 = null!;
                 _viewport.ZoomGesture = new MouseGesture(MouseAction.MiddleClick, ModifierKeys.Shift);
-                _viewport.ZoomGesture2 = null;
+                _viewport.ZoomGesture2 = null!;
                 break;
 
             case NavigationMode.Creo:
             case NavigationMode.UG:
                 // Creo (Pro/E) / UG (NX)：中鍵旋轉、Shift+中鍵平移、Ctrl+中鍵/滾輪縮放
                 _viewport.RotateGesture = new MouseGesture(MouseAction.MiddleClick);
-                _viewport.RotateGesture2 = null;
+                _viewport.RotateGesture2 = null!;
                 _viewport.PanGesture = new MouseGesture(MouseAction.MiddleClick, ModifierKeys.Shift);
-                _viewport.PanGesture2 = null;
+                _viewport.PanGesture2 = null!;
                 _viewport.ZoomGesture = new MouseGesture(MouseAction.MiddleClick, ModifierKeys.Control);
-                _viewport.ZoomGesture2 = null;
+                _viewport.ZoomGesture2 = null!;
                 break;
 
             default:
                 // STPViewer / Helix 預設：右鍵旋轉、中鍵或 Shift+左鍵平移、Ctrl+右鍵/滾輪縮放
                 _viewport.RotateGesture = new MouseGesture(MouseAction.RightClick);
-                _viewport.RotateGesture2 = null;
+                _viewport.RotateGesture2 = null!;
                 _viewport.PanGesture = new MouseGesture(MouseAction.MiddleClick);
                 _viewport.PanGesture2 = new MouseGesture(MouseAction.LeftClick, ModifierKeys.Shift);
                 _viewport.ZoomGesture = new MouseGesture(MouseAction.RightClick, ModifierKeys.Control);
-                _viewport.ZoomGesture2 = null;
+                _viewport.ZoomGesture2 = null!;
                 break;
         }
     }

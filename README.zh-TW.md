@@ -77,7 +77,7 @@
   > 註：UG / NX 模式目前採用修飾鍵等效操作（`Shift+中鍵` 平移、`Ctrl+中鍵` 縮放），暫未攔截底層雙鍵組合。
 
 - **設定保存與多語系** — `BoundingBoxMode` 與 `NavigationMode` 會保存至 `settings.json`，新增文字已同步更新 `en`、`zh_tw`、`zh_cn` 三份語言包。
-- **驗證說明** — 已通過靜態檢查（i18n key 對齊、XAML XML 結構、資源引用與快速列註冊）；因產生環境未安裝 `.NET 8 SDK`，`dotnet build` 與 `SmokeTest --bbox-test` 需於已安裝 .NET 8 SDK 的環境執行驗證。
+- **驗證與雲端建置** — 已設定 GitHub Actions（`.github/workflows/release.yml`），於 `windows-latest` 自動完成 `dotnet build`、全部無 UI `SmokeTest` 檢查（`--bbox-test`、`--localization-test`、`--clip-test`、`--align-test`、`--interference-test`、`--stl-export-test`），並打包發佈框架相依版與 Portable 自包含免安裝版至 Releases。
 
 量測原則：邊長、圓半徑、角度取 **B-rep 精確值**；面積為三角網格加總近似（三角化精度依模型尺寸自適應 0.02–0.5 mm）。
 
